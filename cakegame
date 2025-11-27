@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cake Interaction Demo</title>
+<style>
+  body { margin: 0; overflow: hidden; }
+  canvas { background: #87CEEB; display: block; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let bgY = 0;
+let cake = { x: canvas.width/2 - 100, y: canvas.height/2, w: 200, h: 150 };
+let knife = { x: 50, y: 50, w: 60, h: 20, held: false };
+
+function drawBackground() {
+  ctx.fillStyle = '#4db8ff';
+  ctx.fillRect(0, bgY, canvas.width, canvas.height);
+  ctx.fillRect(0, bgY - canvas.height, canvas.width, canvas.height);
+}
+
+function drawCake() {
+  ctx.fillStyle = 'pink';
+  ctx.fillRect(cake.x, cake.y, cake.w, cake.h);
+}
+
+function drawKnife() {
+  ctx.fillStyle = 'silver';
+  ctx.fillRect(knife.x, knife.y, knife.w, knife.h);
+}
+
+canvas.addEventListener('mousedown', e => {
+  if (e.clientX > knife.x && e.clientX < knife.x + knife.w && e.clientY > knife.y && e.clientY < knife.y + knife.h) {
+    knife.held = true;
+  }
+});
+
+canvas.addEventListener('mouseup', () => knife.held = false);
+
+canvas.addEventListener('mousemove', e => {
+  if (knife.held) {
+    knife.x = e.clientX - knife.w / 2;
+    knife.y = e.clientY - knife.h / 2;
+  }
+});
+
+function update() {
+  bgY += 0.3;
+  if (bgY >= canvas.height) bgY = 0;
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawBackground();
+  drawCake();
+  drawKnife();
+  update();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
